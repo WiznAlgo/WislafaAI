@@ -43,4 +43,6 @@ dependencies {
     implementation("com.google.mediapipe:tasks-genai:0.10.27")
     // OCR on-device (model Latin ikut di APK, tanpa internet / Play Services)
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Label objek kasar untuk foto (on-device)
+    implementation("com.google.mlkit:image-labeling:17.0.9")
 }

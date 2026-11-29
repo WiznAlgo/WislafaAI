@@ -1,15 +1,20 @@
 package id.winatra.ai
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.AdapterView
 import android.widget.ListView
+import android.widget.Spinner
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -56,6 +61,16 @@ class MainActivity : AppCompatActivity() {
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) toast("Izin notifikasi ditolak — notifikasi tidak akan muncul")
+        }
+
+    private val imagePicker =
+        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+            if (uris.isNotEmpty()) readImages(uris)
+        }
+
+    private val importPicker =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) runImport(uris)
         }
 
     private val pickModel =
@@ -139,6 +154,21 @@ class MainActivity : AppCompatActivity() {
             // Dialog izin dari sistem: pilih "Mulai sekarang" / "Seluruh layar"
             startActivity(Intent(this, ScreenCaptureActivity::class.java))
         }
+        findViewById<Button>(R.id.btnBackground).setOnClickListener { openBackgroundSettings() }
+        findViewById<Button>(R.id.btnImage).setOnClickListener { imagePicker.launch("image/*") }
+
+        val spMapel = findViewById<Spinner>(R.id.spMapel)
+        spMapel.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("Mapel: Umum", "Mapel: Biologi"))
+        spMapel.setSelection(if (Settings(this).subject == "biologi") 1 else 0)
+        spMapel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val subject = if (position == 1) "biologi" else "umum"
+                Settings(this@MainActivity).subject = subject
+                if (subject == "biologi") installBiologyPack(false)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
         findViewById<Button>(R.id.btnStop).setOnClickListener {
             startService(Intent(this, AIForegroundService::class.java).setAction(AIForegroundService.ACTION_STOP))
             toast("Service dinonaktifkan")
@@ -201,6 +231,9 @@ class MainActivity : AppCompatActivity() {
             refreshKnowledge(); toast("Tersimpan")
         }
 
+        findViewById<Button>(R.id.btnImport).setOnClickListener { importPicker.launch(arrayOf("*/*")) }
+        findViewById<Button>(R.id.btnBioPack).setOnClickListener { installBiologyPack(true) }
+
         lvKnowledge.setOnItemClickListener { _, _, pos, _ ->
             val k = knowledge[pos]
             AlertDialog.Builder(this)
@@ -226,8 +259,111 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshKnowledge() {
         knowledge = db.listKnowledge()
-        tvKnowCount.text = "Pengetahuan tersimpan: ${knowledge.size} (ketuk untuk lihat / hapus)"
+        val total = db.countKnowledge()
+        tvKnowCount.text = "Pengetahuan tersimpan: $total" +
+            (if (total > knowledge.size) " (menampilkan ${knowledge.size} terbaru)" else "") +
+            " — ketuk untuk lihat / hapus"
         lvKnowledge.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, knowledge.map { it.title })
+    }
+
+    /** Paket materi Biologi SMA bawaan (±130 entri). Otomatis terpasang sekali saat memilih Mapel: Biologi. */
+    private fun installBiologyPack(force: Boolean) {
+        val settings = Settings(this)
+        if (!force && settings.biologyPackInstalled) return
+        lifecycleScope.launch {
+            try {
+                val r = KnowledgeImporter.importAsset(applicationContext, "paket_biologi.txt")
+                settings.biologyPackInstalled = true
+                refreshKnowledge()
+                toast("📗 Paket Biologi: ${r.added} materi ditambahkan, ${r.skipped} sudah ada")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast("Gagal memasang paket Biologi: ${e.message}")
+            }
+        }
+    }
+
+    private fun readImages(uris: List<Uri>) {
+        toast("Membaca ${uris.size} gambar…")
+        lifecycleScope.launch {
+            var ok = 0
+            for (u in uris) {
+                try {
+                    val t = PhotoReader.read(applicationContext, u)
+                    if (t.isNotBlank()) {
+                        CaptureStore.add(applicationContext, t)
+                        ok++
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                }
+            }
+            toast(if (ok > 0) "✅ $ok gambar dibaca. Tekan JAWAB di notifikasi." else "Tidak ada teks / objek terbaca")
+            ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, AIForegroundService::class.java))
+        }
+    }
+
+    private fun runImport(uris: List<Uri>) {
+        val btn = findViewById<Button>(R.id.btnImport)
+        btn.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val r = KnowledgeImporter.import(applicationContext, uris) { msg ->
+                    runOnUiThread { tvKnowCount.text = msg }
+                }
+                refreshKnowledge()
+                toast("✅ ${r.added} ditambahkan, ${r.skipped} dilewati (duplikat / kosong)")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                refreshKnowledge()
+                toast("Gagal impor: ${e.message}")
+            } finally {
+                btn.isEnabled = true
+            }
+        }
+    }
+
+    // ================= Izin latar belakang =================
+
+    private fun openBackgroundSettings() {
+        val pm = getSystemService(PowerManager::class.java)
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            try {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                        .setData(Uri.parse("package:$packageName"))
+                )
+                toast("Pilih \"Izinkan\", lalu tekan tombol ini sekali lagi untuk pengaturan mulai otomatis")
+                return
+            } catch (_: Exception) {
+            }
+        }
+        toast("Aktifkan \"Mulai otomatis\" / \"Aktivitas latar belakang\" untuk Wislafa AI, dan kunci app di menu recent")
+        val oem = listOf(
+            ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+            ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+            ComponentName("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
+            ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+            ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+            ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")
+        )
+        for (cn in oem) {
+            try {
+                startActivity(Intent().setComponent(cn))
+                return
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+        } catch (_: Exception) {
+        }
     }
 
     // ================= Model =================

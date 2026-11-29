@@ -2,12 +2,17 @@ package id.winatra.ai
 
 import kotlin.math.min
 
+/** Satu soal hasil deteksi: teks soal + pilihan jawabannya ("A. ...", "B. ..."). */
+class QuestionItem(val text: String, val options: List<String>)
+
 data class Parsed(
     val prompt: String,        // teks lengkap yang dikirim ke AI
     val searchText: String,    // dipakai mencari di Knowledge
     val summary: String,       // ringkasan singkat untuk ditampilkan di chat
     val questionCount: Int,
-    val hasPassage: Boolean
+    val hasPassage: Boolean,
+    val items: List<QuestionItem> = emptyList(),
+    val passage: List<String> = emptyList()
 )
 
 /**
@@ -42,6 +47,18 @@ object QuestionDetector {
     )
     private val OPT_MARK = Regex("(?:^|\\s)\\(?([A-Ea-e])[.)]\\s+(?=\\S)")
     private val OPT_START = Regex("^\\(?[A-Ea-e][.)]\\s+\\S")
+
+    private val OWN_UI = Regex(
+        "wislafa|menangkap layar|tangkapan (tersimpan|\\d)|tekan (tangkap|jawab)|tangkap layar aktif|balas notifikasi",
+        RegexOption.IGNORE_CASE
+    )
+    private val OWN_BTN = Regex("^(tangkap|jawab(\\s*\\(\\d+\\))?|matikan|reset|balas|aktifkan)$", RegexOption.IGNORE_CASE)
+
+    /** Buang teks notifikasi / tombol milik app ini yang ikut tertangkap saat panel belum menutup. */
+    fun stripOwnUi(text: String): String =
+        text.split(PARAGRAPH_SPLIT).map { it.trim() }
+            .filter { it.isNotEmpty() && !OWN_UI.containsMatchIn(it) && !OWN_BTN.matches(it) }
+            .joinToString("\n\n")
 
     private class Q(var text: String) {
         val options = ArrayList<String>()
@@ -87,7 +104,13 @@ object QuestionDetector {
             lastWasQ = false
         }
 
-        val valid = qs.filter { it.text.isNotBlank() || it.options.isNotEmpty() }
+        val items = qs.filter { it.text.isNotBlank() || it.options.isNotEmpty() }
+            .map { QuestionItem(it.text.trim(), it.options.toList()) }
+        return compose(passage, items)
+    }
+
+    /** Menyusun prompt dari bacaan + daftar soal (dipanggil lagi bila sebagian soal sudah dikerjakan kalkulator). */
+    fun compose(passage: List<String>, valid: List<QuestionItem>): Parsed {
         val keywords = Text.tokens(
             valid.joinToString(" ") { it.text + " " + it.options.joinToString(" ") }
         ).toSet()
@@ -104,18 +127,23 @@ object QuestionDetector {
         var qText = qSb.toString().trim()
         if (qText.length > 1300) qText = qText.take(1300) + "…"
 
+        val hasImageHint = passage.any { it.startsWith("[Gambar") }
+        val imageNote = if (hasImageHint)
+            " Baris [Gambar: ...] adalah deskripsi otomatis yang kasar dari gambar (label bahasa Inggris); jangan mengarang detail di luar itu."
+        else ""
+
         // ----- prompt
         val sb = StringBuilder()
         val ptxt: String
         if (valid.isEmpty()) {
             val head = "Berikut teks yang diambil dari layar. Jika ada pertanyaan atau soal di dalamnya, " +
-                "jawablah. Jika tidak ada, jelaskan isinya dengan singkat.\n\n"
+                "jawablah. Jika tidak ada, jelaskan isinya dengan singkat.$imageNote\n\n"
             ptxt = fitPassage(passage, MAX_CHARS - head.length, emptySet())
             sb.append(head).append(ptxt)
         } else {
             val head = "Jawab soal berikut" + (if (passage.isNotEmpty()) " berdasarkan bacaan" else "") +
                 ". Untuk pilihan ganda tulis huruf jawaban yang benar lalu alasan singkat satu kalimat. " +
-                "Untuk isian atau uraian jawab ringkas.\n\n"
+                "Untuk isian atau uraian jawab ringkas.$imageNote\n\n"
             val budget = (MAX_CHARS - head.length - qText.length - 20).coerceAtLeast(300)
             ptxt = fitPassage(passage, budget, keywords)
             sb.append(head)
@@ -133,7 +161,9 @@ object QuestionDetector {
             searchText = if (valid.isNotEmpty()) qText else ptxt.take(300),
             summary = summary,
             questionCount = valid.size,
-            hasPassage = passage.isNotEmpty()
+            hasPassage = passage.isNotEmpty(),
+            items = valid,
+            passage = passage
         )
     }
 

@@ -19,6 +19,12 @@ object Responder {
             "Jawab singkat, jelas, dan dalam bahasa yang dipakai user. " +
             "Jika ada 'Pengetahuan user', utamakan itu dan jangan mengarang di luar data tersebut."
 
+    private const val INSTRUCTION_BIOLOGI =
+        "Kamu adalah Wislafa AI, guru Biologi SMA yang menjawab offline. Jawab dalam bahasa Indonesia " +
+            "dengan istilah ilmiah yang benar, ringkas, dan runtut. Untuk pilihan ganda tulis huruf jawaban " +
+            "lalu alasan satu kalimat. Untuk persilangan Mendel tulis gamet, genotipe, fenotipe, dan rasio. " +
+            "Utamakan 'Pengetahuan user' dan jangan mengarang; jika tidak yakin, katakan tidak yakin."
+
     /**
      * @param searchText teks untuk mencari di Knowledge (default: pertanyaannya sendiri)
      * @param saveAs     teks ringkas yang disimpan ke riwayat chat (default: pertanyaan lengkap)
@@ -42,6 +48,15 @@ object Responder {
             }
         }
 
+        // Soal transformasi geometri dikerjakan kalkulator (hasil pasti, tanpa AI)
+        if (!compact) {
+            MathSolver.solve(question)?.let { sol ->
+                db.addMemory("user", saveAs ?: question)
+                db.addMemory("ai", sol.text)
+                return@withContext sol.text
+            }
+        }
+
         val hits = db.search(searchText, limit = if (compact) 1 else 2)
         val modelFile = LlmEngine.modelFile(context)
         if (modelFile == null) {
@@ -54,7 +69,8 @@ object Responder {
             "llama" in n -> Style.LLAMA3
             else -> Style.CHATML          // Qwen dan sejenisnya
         }
-        val prompt = buildPrompt(style, question, hits, if (compact) emptyList() else db.recentMemory(8), compact)
+        val instruction = if (Settings(context).subject == "biologi") INSTRUCTION_BIOLOGI else INSTRUCTION
+        val prompt = buildPrompt(style, question, hits, if (compact) emptyList() else db.recentMemory(8), compact, instruction)
         val reply = LlmEngine.generate(context, prompt) { partial -> onPartial?.invoke(clean(partial)) }
             .let(::clean)
             .ifBlank { "(model tidak menghasilkan jawaban)" }
@@ -81,7 +97,7 @@ object Responder {
         return pairs.takeLast(2)
     }
 
-    private fun buildPrompt(style: Style, question: String, hits: List<Hit>, memory: List<MemoryItem>, compact: Boolean): String {
+    private fun buildPrompt(style: Style, question: String, hits: List<Hit>, memory: List<MemoryItem>, compact: Boolean, instruction: String): String {
         val knowledge = if (hits.isEmpty()) "" else
             "\n\nPengetahuan user:" + hits.joinToString("") { "\n- ${it.item.title}: ${it.item.content.take(if (compact) 250 else 400)}" }
         val pairs = historyPairs(memory)
@@ -91,17 +107,17 @@ object Responder {
             pairs.forEach { (u, a) ->
                 sb.append("<start_of_turn>user\n$u<end_of_turn>\n<start_of_turn>model\n$a<end_of_turn>\n")
             }
-            sb.append("<start_of_turn>user\n$INSTRUCTION$knowledge\n\nPertanyaan: $question<end_of_turn>\n")
+            sb.append("<start_of_turn>user\n$instruction$knowledge\n\nPertanyaan: $question<end_of_turn>\n")
             sb.append("<start_of_turn>model\n")
         } else if (style == Style.LLAMA3) {
             // Tanpa <|begin_of_text|>: tokenizer biasanya menambah BOS sendiri
             fun h(role: String, text: String) = "<|start_header_id|>$role<|end_header_id|>\n\n$text<|eot_id|>"
-            sb.append(h("system", INSTRUCTION + knowledge))
+            sb.append(h("system", instruction + knowledge))
             pairs.forEach { (u, a) -> sb.append(h("user", u)).append(h("assistant", a)) }
             sb.append(h("user", question))
             sb.append("<|start_header_id|>assistant<|end_header_id|>\n\n")
         } else {   // ChatML (Qwen dan sejenisnya)
-            sb.append("<|im_start|>system\n$INSTRUCTION$knowledge<|im_end|>\n")
+            sb.append("<|im_start|>system\n$instruction$knowledge<|im_end|>\n")
             pairs.forEach { (u, a) ->
                 sb.append("<|im_start|>user\n$u<|im_end|>\n<|im_start|>assistant\n$a<|im_end|>\n")
             }

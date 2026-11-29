@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.service.quicksettings.TileService
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
@@ -145,16 +146,22 @@ class AIForegroundService : Service() {
         capturing = true
         scope.launch {
             try {
-                setStatus("Menangkap layar…")
-                delay(CAPTURE_DELAY_MS)     // beri waktu panel notifikasi menutup
+                // Jangan ubah notifikasi sebelum menangkap: teksnya akan ikut terbaca OCR
+                // Tutup panel notifikasi (efektif di Android 11 ke bawah; tile menutup panel sendiri)
+                runCatching { sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) }
+                delay(CAPTURE_DELAY_MS)
                 val bmp = withContext(Dispatchers.Default) { ScreenGrabber.grab() }
                 if (bmp == null) {
                     setStatus("Belum ada gambar layar. Coba tekan TANGKAP lagi.")
                     return@launch
                 }
-                val text = try { Ocr.read(bmp) } finally { bmp.recycle() }
+                val raw = try { Ocr.read(bmp) } finally { bmp.recycle() }
+                val text = QuestionDetector.stripOwnUi(raw)
                 if (text.isBlank()) {
-                    setStatus("Tidak ada teks terbaca. Layar kosong atau aplikasinya memblokir tangkap layar.")
+                    setStatus(
+                        if (raw.isBlank()) "Tidak ada teks terbaca. Layar kosong atau aplikasinya memblokir tangkap layar."
+                        else "Yang terbaca hanya notifikasi Wislafa. Tutup panel notifikasi lalu TANGKAP lagi, atau pakai tile."
+                    )
                     return@launch
                 }
                 val n = CaptureStore.add(this@AIForegroundService, text)
@@ -183,11 +190,39 @@ class AIForegroundService : Service() {
         val parsed = QuestionDetector.parse(caps)
         val shown = "📸 ${caps.size} tangkapan • ${parsed.summary}"
         addLine(true, shown)
+
+        // Soal transformasi geometri dikerjakan kalkulator (pasti benar, tanpa AI); sisanya ke AI
+        val solved = ArrayList<String>()
+        val remaining = ArrayList<QuestionItem>()
+        if (parsed.items.isEmpty()) {
+            // Soal tanpa kata tanya (kalimat pernyataan): coba kalkulator pada seluruh teks
+            MathSolver.solve(parsed.passage.joinToString(" "))?.let { solved += it.text }
+        }
+        parsed.items.forEachIndexed { i, item ->
+            val sol = MathSolver.solve(item.text, item.options)
+            if (sol != null) {
+                val label = if (parsed.items.size == 1) "" else "Soal ${i + 1}:\n"
+                solved += label + sol.text
+            } else remaining += item
+        }
+        val prefix = if (solved.isEmpty()) "" else solved.joinToString("\n\n") + "\n\n"
+
+        if (solved.isNotEmpty() && remaining.isEmpty()) {
+            val ai = addLine(false, prefix.trim())
+            ai.text = prefix.trim()
+            CaptureStore.clear(this)
+            showChat(true)
+            setStatus("Siap. Tangkapan dikosongkan.")
+            return
+        }
+
+        val toAi = if (solved.isEmpty()) parsed else QuestionDetector.compose(parsed.passage, remaining)
         startAnswer(
-            question = parsed.prompt,
-            searchText = parsed.searchText,
+            question = toAi.prompt,
+            searchText = toAi.searchText,
             saveAs = shown,
-            compact = true
+            compact = true,
+            prefix = prefix
         ) { CaptureStore.clear(this) }
     }
 
@@ -209,11 +244,17 @@ class AIForegroundService : Service() {
         searchText: String,
         saveAs: String?,
         compact: Boolean,
+        prefix: String = "",
         onSuccess: (() -> Unit)? = null
     ) {
         val ai = addLine(false, "⏳ Berpikir…")
         showChat(false)
         setStatus("Memproses…")
+        // Jaga CPU tetap hidup selama model berpikir (layar boleh mati)
+        val wl = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wislafa:answer")
+        wl.setReferenceCounted(false)
+        wl.acquire(5 * 60 * 1000L)
         job = scope.launch {
             try {
                 val reply = Responder.answer(
@@ -223,12 +264,12 @@ class AIForegroundService : Service() {
                         val now = System.currentTimeMillis()
                         if (now - lastPush > 700) {
                             lastPush = now
-                            scope.launch { ai.text = partial; showChat(false) }
+                            scope.launch { ai.text = prefix + partial; showChat(false) }
                         }
                     },
                     searchText, saveAs, compact
                 )
-                ai.text = reply
+                ai.text = prefix + reply
                 showChat(true)          // bunyi / heads-up saat jawaban sudah jadi
                 onSuccess?.invoke()
                 setStatus("Siap.")
@@ -240,6 +281,8 @@ class AIForegroundService : Service() {
                 ai.text = "Error: ${e.message}"
                 showChat(true)
                 setStatus("Siap.")
+            } finally {
+                runCatching { if (wl.isHeld) wl.release() }
             }
         }
     }
@@ -381,7 +424,7 @@ class AIForegroundService : Service() {
         const val CONTROL_CHANNEL = "wislafa_control"
         const val NOTIF_ID = 1001
         const val NOTIF_CHAT_ID = 1002
-        const val CAPTURE_DELAY_MS = 900L
+        const val CAPTURE_DELAY_MS = 1500L
 
         const val ACTION_ASK = "id.winatra.ai.ACTION_ASK"
         const val ACTION_STOP = "id.winatra.ai.ACTION_STOP"

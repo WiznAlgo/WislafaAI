@@ -1,0 +1,135 @@
+Teori sel | Semua makhluk hidup tersusun atas sel (Schleiden dan Schwann); sel adalah unit struktural dan fungsional terkecil makhluk hidup; sel baru berasal dari sel yang sudah ada (Virchow: omnis cellula e cellula).
+Sel prokariotik | Sel prokariotik tidak punya membran inti (materi genetik di nukleoid) dan tidak punya organel bermembran; contoh bakteri dan arkea; ribosom berukuran 70S.
+Sel eukariotik | Sel eukariotik punya inti sejati berselubung membran dan organel bermembran; contoh sel hewan, tumbuhan, fungi, protista; ribosom 80S.
+Perbedaan sel hewan dan sel tumbuhan | Sel tumbuhan punya dinding sel, kloroplas, dan vakuola sentral besar; sel hewan punya sentriol dan lisosom, tidak punya dinding sel dan kloroplas, vakuola kecil.
+Membran sel | Tersusun dari lapisan ganda fosfolipid dengan protein (model mosaik cair, Singer dan Nicolson); bersifat selektif permeabel dan mengatur keluar masuk zat.
+Inti sel (nukleus) | Mengatur seluruh aktivitas sel dan menyimpan DNA; terdiri atas membran inti, nukleoplasma, kromatin, dan nukleolus (tempat sintesis rRNA).
+Mitokondria | Tempat respirasi aerob dan pembentuk ATP (pembangkit energi sel); punya membran luar, membran dalam berlipat (krista), dan matriks; punya DNA sendiri.
+Ribosom | Tempat sintesis protein (translasi); tersusun dari rRNA dan protein; ada yang bebas di sitoplasma dan ada yang menempel di retikulum endoplasma kasar.
+Retikulum endoplasma | RE kasar berribosom dan berperan sintesis protein; RE halus tidak berribosom dan berperan sintesis lipid, steroid, serta detoksifikasi.
+Badan Golgi (aparatus Golgi) | Memodifikasi, mengemas, dan menyortir protein serta lipid ke dalam vesikel untuk disekresikan atau dikirim ke tujuan lain; membentuk lisosom.
+Lisosom | Organel berisi enzim hidrolitik untuk mencerna makromolekul, organel rusak (autofagi), dan benda asing; sebagai "kantong bunuh diri" sel.
+Kloroplas | Tempat fotosintesis pada tumbuhan dan alga; punya membran luar dan dalam, tilakoid yang bertumpuk membentuk grana, serta stroma; mengandung klorofil.
+Vakuola | Penyimpan cadangan makanan, air, dan zat sisa; vakuola sentral sel tumbuhan menjaga tekanan turgor; vakuola kontraktil mengatur air pada protista air tawar.
+Sentriol | Berperan membentuk benang spindel (gelendong pembelahan) saat pembelahan sel hewan; tersusun dari mikrotubulus pola 9+0; tidak ada pada sel tumbuhan tingkat tinggi.
+Dinding sel | Pelindung dan penyokong bentuk sel tumbuhan; tersusun selulosa; pada fungi dari kitin; pada bakteri dari peptidoglikan.
+Peroksisom | Organel yang memecah asam lemak dan menguraikan hidrogen peroksida (H2O2) menjadi air dan oksigen dengan enzim katalase.
+Sitoskeleton | Kerangka sel dari mikrofilamen (aktin), filamen intermediet, dan mikrotubulus; menjaga bentuk sel, transportasi organel, dan gerak sel.
+Difusi | Perpindahan zat dari konsentrasi tinggi ke rendah tanpa energi (ATP) sampai seimbang; contoh pertukaran O2 dan CO2.
+Osmosis | Difusi air melalui membran selektif permeabel dari larutan hipotonik (zat terlarut rendah) menuju hipertonik (zat terlarut tinggi).
+Larutan hipotonik hipertonik isotonik | Hipotonik: konsentrasi zat terlarut luar sel lebih rendah, sel menyerap air (hewan bisa lisis, tumbuhan turgid). Hipertonik: luar sel lebih tinggi, sel kehilangan air (plasmolisis pada tumbuhan, krenasi pada hewan). Isotonik: sama.
+Plasmolisis | Terlepasnya membran sel dari dinding sel karena sel tumbuhan kehilangan air di larutan hipertonik; kebalikannya deplasmolisis.
+Transport aktif | Perpindahan zat melawan gradien konsentrasi (rendah ke tinggi) dengan energi ATP dan protein pembawa; contoh pompa natrium-kalium.
+Difusi terfasilitasi | Perpindahan zat mengikuti gradien konsentrasi dengan bantuan protein kanal atau protein pembawa tanpa energi ATP; contoh transport glukosa.
+Endositosis dan eksositosis | Endositosis: sel memasukkan zat besar dengan membentuk vesikel (fagositosis untuk partikel padat, pinositosis untuk cairan). Eksositosis: sel mengeluarkan zat dengan vesikel yang menyatu dengan membran sel.
+Karbohidrat | Terdiri atas C, H, O; fungsi utama sumber energi; monosakarida (glukosa, fruktosa, galaktosa), disakarida (sukrosa, maltosa, laktosa), polisakarida (amilum, glikogen, selulosa, kitin).
+Lipid | Terdiri atas C, H, O; tidak larut air; fungsi cadangan energi, pelarut vitamin A D E K, penyusun membran (fosfolipid), hormon steroid; lemak tersusun dari gliserol dan asam lemak.
+Protein | Polimer asam amino yang dihubungkan ikatan peptida; fungsi enzim, struktural, transport, antibodi, hormon; struktur primer, sekunder, tersier, kuartener.
+Asam nukleat | DNA dan RNA; monomernya nukleotida (gula pentosa, gugus fosfat, basa nitrogen); menyimpan dan mengekspresikan informasi genetik.
+Enzim | Biokatalis (umumnya protein) yang mempercepat reaksi dengan menurunkan energi aktivasi tanpa ikut habis bereaksi; bekerja spesifik (model kunci-gembok atau induced fit); dipengaruhi suhu, pH, konsentrasi enzim dan substrat.
+Faktor yang memengaruhi kerja enzim | Suhu (optimum, suhu tinggi mendenaturasi), pH (optimum berbeda tiap enzim), konsentrasi enzim, konsentrasi substrat, dan inhibitor (kompetitif bersaing di sisi aktif, nonkompetitif di sisi alosterik).
+Uji bahan makanan | Benedict: gula pereduksi (endapan merah bata). Iodin (lugol): amilum (biru kehitaman). Biuret: protein (ungu). Sudan III/IV atau kertas buram: lemak. Xantoproteat: protein dengan cincin benzena (kuning-jingga).
+Fotosintesis | Pembentukan glukosa dari CO2 dan H2O dengan energi cahaya di kloroplas: 6CO2 + 6H2O + cahaya menjadi C6H12O6 + 6O2; terdiri atas reaksi terang dan reaksi gelap.
+Reaksi terang | Terjadi di membran tilakoid; membutuhkan cahaya; memecah air (fotolisis) menghasilkan O2, serta membentuk ATP dan NADPH; melibatkan fotosistem I dan II.
+Reaksi gelap (siklus Calvin) | Terjadi di stroma; tidak langsung butuh cahaya; mengikat CO2 dengan RuBP (enzim Rubisco) dan mengubahnya menjadi glukosa memakai ATP dan NADPH.
+Faktor yang memengaruhi fotosintesis | Intensitas cahaya, konsentrasi CO2, suhu, ketersediaan air, dan kadar klorofil.
+Respirasi seluler | Pemecahan glukosa menjadi energi (ATP): glikolisis (sitoplasma, 2 ATP bersih, hasil piruvat), dekarboksilasi oksidatif, siklus Krebs (matriks mitokondria), dan transpor elektron (krista); total sekitar 36-38 ATP per glukosa pada buku SMA.
+Glikolisis | Tahap awal respirasi di sitoplasma tanpa oksigen; 1 glukosa (6C) menjadi 2 piruvat (3C), menghasilkan 2 ATP bersih dan 2 NADH.
+Siklus Krebs | Terjadi di matriks mitokondria; asetil-KoA dioksidasi menghasilkan CO2, NADH, FADH2, dan ATP (2 ATP per glukosa).
+Fermentasi | Respirasi anaerob: fermentasi alkohol (ragi) menghasilkan etanol, CO2, dan 2 ATP; fermentasi asam laktat (bakteri dan otot) menghasilkan asam laktat dan 2 ATP.
+Kemosintesis | Pembuatan makanan dengan energi dari oksidasi senyawa anorganik (misalnya NH3, H2S, Fe) oleh bakteri nitrifikasi dan bakteri belerang.
+Siklus sel | Terdiri atas interfase (G1, S, G2) dan fase mitosis (M); DNA direplikasi pada fase S.
+Mitosis | Pembelahan sel somatik menghasilkan 2 sel anak identik dan diploid; tahap profase, metafase, anafase, telofase (PMAT); fungsi pertumbuhan, perbaikan jaringan, dan reproduksi aseksual.
+Tahap mitosis | Profase: kromosom memadat, selaput inti hilang. Metafase: kromosom berderet di bidang ekuator. Anafase: kromatid berpisah ke kutub. Telofase: terbentuk dua inti baru dan sitokinesis.
+Meiosis | Pembelahan reduksi di organ reproduksi menghasilkan 4 sel anak haploid yang berbeda secara genetik; terdiri atas meiosis I (reduksi) dan meiosis II (mirip mitosis); terjadi pindah silang pada profase I.
+Perbedaan mitosis dan meiosis | Mitosis: 1 kali pembelahan, 2 sel anak diploid identik, di sel somatik. Meiosis: 2 kali pembelahan, 4 sel anak haploid beragam, di sel kelamin, ada pindah silang.
+Spermatogenesis dan oogenesis | Spermatogenesis di tubulus seminiferus testis menghasilkan 4 spermatozoa dari 1 spermatosit primer. Oogenesis di ovarium menghasilkan 1 ovum fungsional dan 3 badan kutub dari 1 oosit primer.
+DNA | Asam deoksiribonukleat; heliks ganda (Watson dan Crick); gula deoksiribosa; basa A, T, G, S (adenin, timin, guanin, sitosin); A berpasangan T (2 ikatan hidrogen), G berpasangan S (3 ikatan hidrogen).
+RNA | Asam ribonukleat; rantai tunggal; gula ribosa; basa A, U (urasil), G, S; jenis mRNA (pembawa kode), tRNA (pembawa asam amino, antikodon), rRNA (penyusun ribosom).
+Replikasi DNA | Berlangsung semikonservatif (Meselson dan Stahl): tiap DNA baru terdiri atas satu untai lama dan satu untai baru; enzim helikase, primase, DNA polimerase, ligase; terjadi pada fase S.
+Sintesis protein | Transkripsi di inti: DNA dicetak menjadi mRNA. Translasi di ribosom: kodon mRNA (3 basa) dibaca tRNA (antikodon) dan disusun menjadi rantai polipeptida.
+Kodon dan antikodon | Kodon adalah tiga basa pada mRNA yang menyandi satu asam amino; antikodon adalah tiga basa pada tRNA yang komplementer dengan kodon; AUG kodon awal (metionin); UAA, UAG, UGA kodon stop.
+Mutasi | Perubahan materi genetik. Mutasi gen (titik): substitusi, insersi, delesi. Mutasi kromosom: delesi, duplikasi, inversi, translokasi. Mutasi genom: perubahan jumlah kromosom (aneuploidi, poliploidi).
+Hukum Mendel I | Hukum segregasi: pada pembentukan gamet, pasangan alel memisah secara bebas sehingga tiap gamet membawa satu alel. Persilangan monohibrid Aa x Aa menghasilkan genotipe 1 AA : 2 Aa : 1 aa dan fenotipe 3 : 1.
+Hukum Mendel II | Hukum pengelompokan gen secara bebas (independent assortment): alel dari gen berbeda bergabung bebas. Persilangan dihibrid AaBb x AaBb menghasilkan fenotipe 9 : 3 : 3 : 1 dengan 16 kombinasi.
+Rumus genetika dasar | Jumlah tipe gamet = 2^n (n = jumlah gen heterozigot); contoh AaBb menghasilkan 4 gamet: AB, Ab, aB, ab. Jumlah kombinasi F2 = (jumlah gamet jantan) x (jumlah gamet betina).
+Uji silang (testcross) | Persilangan individu berfenotipe dominan dengan individu homozigot resesif (aa) untuk mengetahui genotipenya; bila semua keturunan dominan berarti homozigot dominan, bila 1 : 1 berarti heterozigot.
+Dominansi tidak penuh (intermediet) | Sifat heterozigot berada di antara kedua induk; contoh bunga Mirabilis jalapa merah (MM) x putih (mm) menghasilkan merah muda (Mm); rasio F2 1 : 2 : 1.
+Kodominan | Kedua alel muncul bersama pada heterozigot tanpa saling menutupi; contoh golongan darah AB (IAIB).
+Golongan darah sistem ABO | Ditentukan alel IA, IB, i (IA dan IB dominan terhadap i; IA dan IB kodominan). Fenotipe A: IAIA atau IAi; B: IBIB atau IBi; AB: IAIB; O: ii.
+Penentuan jenis kelamin | Manusia: perempuan XX, laki-laki XY; sperma menentukan jenis kelamin anak. Burung dan kupu-kupu: betina ZW, jantan ZZ. Belalang: betina XX, jantan XO.
+Pautan kelamin (terpaut X) | Gen pada kromosom X; contoh buta warna dan hemofilia (resesif); laki-laki XcY lebih sering terkena; perempuan karier XCXc normal; perempuan buta warna XcXc.
+Pautan dan pindah silang | Gen yang terletak pada kromosom yang sama diwariskan bersama (pautan); pindah silang pada profase I meiosis I menghasilkan rekombinan; nilai pindah silang = rekombinan / total keturunan x 100%.
+Gen letal | Gen yang menyebabkan kematian pada keadaan homozigot; contoh pada ayam creeper dan tikus kuning; rasio keturunan menjadi 2 : 1.
+Epistasis | Peristiwa gen dominan menutupi ekspresi gen lain yang bukan alelnya; contoh rasio 12 : 3 : 1 (epistasis dominan), 9 : 3 : 4 (epistasis resesif), 9 : 7 (komplementer).
+Penyakit genetik manusia | Albinisme (resesif autosom), talasemia, sindrom Down (trisomi 21), sindrom Turner (45,X0), sindrom Klinefelter (47,XXY), hemofilia dan buta warna (terpaut X), fenilketonuria.
+Bioteknologi konvensional | Memanfaatkan mikroorganisme: tempe (Rhizopus), tape (Saccharomyces dan Amylomyces), yoghurt (Lactobacillus bulgaricus dan Streptococcus thermophilus), keju, kecap (Aspergillus), nata de coco (Acetobacter xylinum), roti (ragi).
+Bioteknologi modern | Rekayasa genetika (DNA rekombinan, transgenik), kultur jaringan, antibodi monoklonal (hibridoma), PCR, terapi gen, kloning; contoh insulin dari bakteri E. coli, tanaman transgenik tahan hama.
+Rekayasa genetika | Tahap: isolasi gen target, pemotongan DNA dengan enzim restriksi, penyisipan ke vektor (plasmid), penyambungan dengan ligase, transformasi ke sel inang, seleksi dan kloning.
+PCR | Polymerase Chain Reaction memperbanyak fragmen DNA tertentu dengan tahap denaturasi (94 derajat Celsius), annealing (sekitar 55), dan ekstensi (72) memakai Taq polimerase.
+Kultur jaringan | Perbanyakan tanaman dari potongan jaringan (eksplan) pada media steril berisi nutrisi dan hormon; prinsip totipotensi; menghasilkan bibit seragam dan bebas penyakit dalam jumlah banyak.
+Teori evolusi Lamarck dan Darwin | Lamarck: pemakaian dan ketidakpakaian organ serta pewarisan sifat yang diperoleh. Darwin: seleksi alam, makhluk hidup dengan variasi yang menguntungkan bertahan dan berkembang biak lebih banyak.
+Bukti evolusi | Fosil, homologi (organ homolog: asal sama fungsi beda, contoh sayap kelelawar dan tangan manusia), analogi (asal beda fungsi sama, contoh sayap burung dan serangga), organ vestigial (contoh usus buntu), embriologi, biokimia, biogeografi.
+Hukum Hardy-Weinberg | Frekuensi alel dan genotipe dalam populasi tetap seimbang jika tidak ada mutasi, seleksi, migrasi, dan genetic drift, perkawinan acak, populasi besar; p + q = 1 dan p^2 + 2pq + q^2 = 1.
+Spesiasi | Pembentukan spesies baru; alopatrik karena isolasi geografi, simpatrik tanpa isolasi geografi; didorong seleksi alam, isolasi reproduksi, dan genetic drift.
+Klasifikasi dan tata nama | Takson dari besar ke kecil: domain, kingdom, filum (divisio pada tumbuhan), kelas, ordo, famili, genus, spesies. Tata nama binomial Linnaeus: genus (huruf besar) + spesies (huruf kecil), ditulis miring.
+Tiga domain | Bacteria (Eubacteria), Archaea (Archaebacteria), dan Eukarya (protista, fungi, plantae, animalia).
+Virus | Bukan sel; tersusun dari asam nukleat (DNA atau RNA) dan kapsid protein; parasit obligat; replikasi litik (fag, sel inang pecah) atau lisogenik (DNA virus menyatu dengan DNA inang).
+Replikasi virus | Tahap litik: adsorpsi, penetrasi (injeksi), sintesis, perakitan, lisis. Lisogenik: adsorpsi, penetrasi, penyatuan (profag), pembelahan bersama sel inang, lalu dapat masuk siklus litik.
+Bakteri | Prokariotik bersel satu; bentuk kokus (bulat), basil (batang), spirilum (spiral), vibrio (koma); pewarnaan Gram (positif ungu, negatif merah); berkembang biak dengan pembelahan biner; peran penting dalam dekomposisi, fiksasi nitrogen, dan penyakit.
+Protista | Eukariotik bersel satu umumnya; protozoa mirip hewan (Amoeba, Paramecium, Euglena, Plasmodium), alga mirip tumbuhan, jamur lendir dan jamur air mirip jamur.
+Fungi (jamur) | Eukariotik heterotrof, dinding sel kitin, tubuh hifa dan miselium; reproduksi spora. Divisi Zygomycota (Rhizopus), Ascomycota (Saccharomyces, Aspergillus), Basidiomycota (jamur tiram), Deuteromycota.
+Lumut (Bryophyta) | Tumbuhan tak berpembuluh; fase dominan gametofit; contoh Marchantia (lumut hati), Polytrichum (lumut daun); tumbuh di tempat lembap.
+Paku (Pteridophyta) | Tumbuhan berpembuluh tanpa biji; fase dominan sporofit; spora di sorus; contoh Adiantum, Equisetum, Selaginella.
+Tumbuhan biji terbuka (Gymnospermae) | Biji tidak terlindung daun buah; contoh pinus, melinjo, cycas, ginkgo; punya strobilus.
+Tumbuhan biji tertutup (Angiospermae) | Biji terlindung buah; ada pembuahan ganda; dibagi monokotil (akar serabut, tulang daun sejajar, batang tanpa kambium, kotiledon satu) dan dikotil (akar tunggang, tulang daun menyirip atau menjari, berkambium, kotiledon dua).
+Ciri filum hewan invertebrata | Porifera (spons, pori dan koanosit), Cnidaria (ubur-ubur, nematosit), Platyhelminthes (cacing pipih), Nemathelminthes (cacing gilig), Annelida (cacing beruas), Mollusca (siput, kerang, cumi-cumi), Arthropoda (kaki beruas), Echinodermata (bintang laut, kulit duri).
+Arthropoda | Tubuh beruas dan kaki beruas, eksoskeleton kitin; kelas Insecta (3 pasang kaki), Arachnida (4 pasang kaki), Crustacea (udang, kepiting), Myriapoda (kaki seribu); mengalami molting.
+Vertebrata | Pisces (insang, sisik), Amphibia (kulit lembap, metamorfosis), Reptilia (sisik zat tanduk, bertelur), Aves (bulu, paruh), Mammalia (kelenjar susu, rambut, melahirkan).
+Jaringan meristem | Jaringan embrional tumbuhan yang aktif membelah; meristem apikal (ujung akar dan batang, pertumbuhan primer), meristem lateral (kambium dan kambium gabus, pertumbuhan sekunder), meristem interkalar.
+Jaringan dewasa tumbuhan | Epidermis (pelindung), parenkim (penyimpanan, fotosintesis), kolenkim (penyokong tumbuhan muda), sklerenkim (penyokong kuat), xilem (mengangkut air dan mineral), floem (mengangkut hasil fotosintesis).
+Xilem dan floem | Xilem: pembuluh kayu, membawa air dan mineral dari akar ke daun (satu arah ke atas), terdiri atas trakea dan trakeid. Floem: pembuluh tapis, membawa hasil fotosintesis ke seluruh tubuh, terdiri atas sel tapis dan sel pengiring.
+Struktur daun | Epidermis, mesofil (jaringan palisade dan spons), berkas pembuluh, stomata dengan sel penjaga; fungsi fotosintesis, transpirasi, dan respirasi.
+Transpirasi dan stomata | Transpirasi adalah penguapan air dari tumbuhan terutama lewat stomata; stomata membuka saat turgor sel penjaga tinggi (siang) dan menutup saat turgor rendah; daya hisap daun mendorong pengangkutan air (teori kohesi-tegangan).
+Hormon tumbuhan | Auksin: pemanjangan sel, dominansi apikal, fototropisme. Giberelin: pemanjangan batang, perkecambahan. Sitokinin: pembelahan sel, menunda penuaan. Etilen: pematangan buah. Asam absisat: dormansi, menutup stomata.
+Gerak pada tumbuhan | Tropisme (arah ditentukan rangsang: fototropisme, geotropisme, hidrotropisme, tigmotropisme), nasti (arah tidak ditentukan rangsang: fotonasti, seismonasti pada putri malu), taksis (pindah tempat seluruh sel).
+Pertumbuhan primer dan sekunder | Primer: dari meristem apikal, memanjang ujung akar dan batang (semua tumbuhan). Sekunder: dari kambium, membesar (diameter), hanya pada dikotil dan gymnospermae, membentuk lingkaran tahun.
+Sistem pencernaan manusia | Mulut (amilase ludah mencerna amilum), lambung (pepsin dan HCl mencerna protein), usus halus (tripsin, lipase, amilase pankreas, empedu; penyerapan nutrisi), usus besar (penyerapan air, pembentukan feses).
+Enzim pencernaan | Amilase (amilum menjadi maltosa), pepsin (protein menjadi pepton), tripsin (protein), lipase (lemak menjadi asam lemak dan gliserol), maltase (maltosa menjadi glukosa), laktase (laktosa), renin (kasein susu pada bayi).
+Hati dan pankreas | Hati menghasilkan empedu (emulsi lemak), menyimpan glikogen, mendetoksifikasi, membentuk urea. Pankreas menghasilkan enzim pencernaan serta hormon insulin dan glukagon.
+Sistem peredaran darah manusia | Jantung 4 ruang (2 atrium, 2 ventrikel), peredaran darah ganda tertutup: sirkulasi kecil (jantung ke paru-paru dan kembali) dan sirkulasi besar (jantung ke seluruh tubuh dan kembali).
+Alur darah | Atrium kanan, ventrikel kanan, arteri pulmonalis, paru-paru, vena pulmonalis, atrium kiri, ventrikel kiri, aorta, seluruh tubuh, vena kava, atrium kanan. Katup trikuspid (kanan) dan bikuspid/mitral (kiri).
+Komponen darah | Plasma darah (sekitar 55%), eritrosit (hemoglobin, mengangkut O2), leukosit (imunitas), trombosit (pembekuan darah); pembekuan: trombosit melepas tromboplastin, protrombin menjadi trombin, fibrinogen menjadi fibrin.
+Sistem pernapasan manusia | Hidung, faring, laring, trakea, bronkus, bronkiolus, alveolus (tempat difusi O2 dan CO2); inspirasi: diafragma dan otot antartulang rusuk berkontraksi, volume rongga dada membesar, tekanan turun.
+Volume paru-paru | Volume tidal sekitar 500 mL; kapasitas vital = volume tidal + cadangan inspirasi + cadangan ekspirasi; volume residu tidak bisa dikeluarkan.
+Sistem ekskresi manusia | Ginjal (urine), kulit (keringat), paru-paru (CO2 dan uap air), hati (empedu). Urine dibentuk di nefron: filtrasi di glomerulus (urine primer), reabsorpsi di tubulus kontortus proksimal (urine sekunder), augmentasi di tubulus distal (urine sesungguhnya).
+Hormon ADH dan diabetes | ADH meningkatkan reabsorpsi air di ginjal (kekurangan ADH menyebabkan diabetes insipidus). Diabetes melitus karena kekurangan atau resistensi insulin sehingga glukosa darah tinggi dan glukosa muncul dalam urine.
+Sistem saraf | Neuron: dendrit (menerima rangsang), badan sel, akson (menghantar impuls); sistem saraf pusat (otak dan sumsum tulang belakang) dan tepi (somatik dan otonom: simpatik dan parasimpatik).
+Lengkung refleks | Rangsang, reseptor, neuron sensorik, sumsum tulang belakang (neuron perantara), neuron motorik, efektor (otot atau kelenjar); refleks tidak melalui otak sehingga cepat.
+Bagian otak | Otak besar (berpikir, memori), otak kecil (keseimbangan dan koordinasi gerak), batang otak (pernapasan, detak jantung), hipotalamus (suhu, lapar), medula oblongata.
+Sistem endokrin | Hipofisis (hormon pertumbuhan, TSH, ACTH, FSH, LH, ADH, oksitosin), tiroid (tiroksin), paratiroid (parathormon), pankreas (insulin, glukagon), adrenal (adrenalin, kortisol), gonad (testosteron, estrogen, progesteron).
+Indra penglihatan | Cahaya melewati kornea, pupil, lensa, lalu membentuk bayangan nyata terbalik di retina (sel batang untuk cahaya redup, sel kerucut untuk warna); miopi dibantu lensa cekung, hipermetropi lensa cembung.
+Indra pendengaran | Gelombang suara melalui daun telinga, saluran telinga, gendang telinga, tulang pendengaran (malleus, incus, stapes), jendela oval, koklea (organ Corti), saraf pendengar; tuba eustachius menyeimbangkan tekanan.
+Sistem gerak | Rangka (tulang keras, tulang rawan), otot (polos, lurik, jantung), sendi (engsel, putar, pelana, peluru); otot antagonis bekerja berlawanan (contoh bisep dan trisep); kontraksi otot memakai ATP, aktin, dan miosin.
+Sistem reproduksi wanita | Ovarium (oogenesis, estrogen, progesteron), tuba fallopi (tempat fertilisasi), uterus (tempat implantasi), vagina; siklus menstruasi sekitar 28 hari: fase menstruasi, folikuler, ovulasi (sekitar hari ke-14), luteal.
+Hormon reproduksi | FSH merangsang pematangan folikel dan spermatogenesis; LH memicu ovulasi dan pembentukan korpus luteum; estrogen menebalkan endometrium; progesteron mempertahankan kehamilan; testosteron membentuk sifat kelamin sekunder pria.
+Fertilisasi dan perkembangan embrio | Pembuahan di tuba fallopi membentuk zigot, lalu pembelahan (morula, blastula, gastrula), implantasi di endometrium; plasenta menghubungkan ibu dan janin; hormon hCG dihasilkan embrio.
+Sistem imun | Nonspesifik: kulit, air mata, lendir, fagosit, inflamasi. Spesifik: limfosit B (membentuk antibodi, imunitas humoral) dan limfosit T (imunitas seluler); sel memori memberi kekebalan jangka panjang.
+Imunitas aktif dan pasif | Aktif: tubuh membuat antibodi sendiri setelah infeksi (alami) atau vaksinasi (buatan), bertahan lama. Pasif: antibodi diterima jadi dari luar (ASI, plasenta, serum), bersifat sementara.
+Antigen dan antibodi | Antigen adalah zat asing pemicu respons imun; antibodi (imunoglobulin) dibentuk limfosit B dan mengikat antigen secara spesifik; vaksin berisi antigen yang dilemahkan atau dimatikan.
+Gangguan sistem imun | Alergi (reaksi berlebih terhadap alergen, melepas histamin), autoimun (menyerang tubuh sendiri), imunodefisiensi (contoh AIDS karena HIV menyerang limfosit T helper CD4).
+Ekosistem | Interaksi makhluk hidup dengan lingkungan; komponen biotik (produsen, konsumen, pengurai) dan abiotik (suhu, cahaya, air, tanah, pH).
+Rantai makanan dan jaring-jaring makanan | Rantai makanan: aliran energi dari produsen, konsumen I, konsumen II, konsumen III, hingga pengurai. Jaring-jaring makanan: gabungan beberapa rantai makanan yang saling berhubungan.
+Aliran energi dan piramida | Hanya sekitar 10 persen energi yang berpindah ke tingkat trofik berikutnya (aturan 10 persen); piramida energi selalu tegak; piramida biomassa dan jumlah bisa terbalik pada kasus tertentu.
+Interaksi antarorganisme | Mutualisme (kedua untung), komensalisme (satu untung, lainnya tidak terpengaruh), parasitisme (satu untung, lainnya rugi), predasi, kompetisi (saling bersaing), netralisme (tidak saling memengaruhi), amensalisme.
+Daur karbon | CO2 di atmosfer diserap produsen saat fotosintesis menjadi senyawa organik; kembali ke atmosfer melalui respirasi, dekomposisi, dan pembakaran bahan bakar fosil.
+Daur nitrogen | Fiksasi N2 oleh bakteri (Rhizobium, Azotobacter), amonifikasi oleh pengurai, nitrifikasi (amonia menjadi nitrit oleh Nitrosomonas, nitrit menjadi nitrat oleh Nitrobacter), asimilasi oleh tumbuhan, denitrifikasi (nitrat menjadi N2).
+Daur fosfor dan air | Fosfor tidak melewati atmosfer, berasal dari batuan lalu diserap tumbuhan dan kembali lewat dekomposisi. Daur air: evaporasi, transpirasi, kondensasi, presipitasi, infiltrasi, aliran permukaan.
+Suksesi ekologi | Perubahan komunitas secara bertahap menuju komunitas klimaks; suksesi primer dimulai dari habitat tanpa tanah (batuan, lahar), suksesi sekunder dari habitat yang pernah ada komunitas (bekas kebakaran, ladang).
+Bioma | Bioma utama: hutan hujan tropis (keanekaragaman tinggi), savana, gurun, padang rumput (stepa), taiga (hutan konifer), tundra (di kutub, tanah beku permanen), hutan gugur (musim empat).
+Dinamika populasi | Kepadatan = jumlah individu per satuan luas; laju pertumbuhan dipengaruhi natalitas, mortalitas, imigrasi, emigrasi; pertumbuhan eksponensial (kurva J) dan logistik (kurva S) dengan daya dukung lingkungan.
+Pencemaran lingkungan | Pencemaran air (eutrofikasi dari fosfat dan nitrat memicu blooming alga dan menurunkan oksigen), udara (CO, SO2, CFC), tanah (limbah, pestisida); biomagnifikasi: racun terakumulasi makin tinggi pada tingkat trofik atas.
+Pemanasan global dan efek rumah kaca | Gas rumah kaca (CO2, CH4, N2O, CFC) menahan panas bumi sehingga suhu naik; penyebab utama pembakaran bahan bakar fosil dan penggundulan hutan; CFC merusak lapisan ozon.
+Keanekaragaman hayati | Tiga tingkat: gen, spesies, dan ekosistem; ancaman: perusakan habitat, perburuan liar, spesies invasif, pencemaran; konservasi in situ (di habitat asli, misalnya cagar alam, taman nasional) dan ex situ (di luar habitat, misalnya kebun binatang, kebun raya).
+Metode ilmiah | Langkah: merumuskan masalah, hipotesis, eksperimen (variabel bebas, terikat, kontrol), pengumpulan dan analisis data, kesimpulan, laporan.
+Mikroskop | Mikroskop cahaya memiliki lensa okuler dan objektif; perbesaran total = perbesaran okuler x perbesaran objektif; diafragma mengatur cahaya, makrometer dan mikrometer mengatur fokus.

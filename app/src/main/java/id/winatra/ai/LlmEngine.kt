@@ -2,6 +2,7 @@ package id.winatra.ai
 
 import android.content.Context
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
+import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -19,6 +20,8 @@ class ModelMissingException : Exception("Model belum dipasang")
 object LlmEngine {
     private const val MAX_TOKENS = 1280          // prompt + jawaban (sesuai model "ekv1280")
     private const val TIMEOUT_MS = 240_000L
+    private const val TEMPERATURE = 0.4f         // rendah = jawaban lebih stabil di model kecil (bawaan 0.8)
+    private const val TOP_K = 20
 
     private var llm: LlmInference? = null
     private var loadedName: String? = null
@@ -55,28 +58,38 @@ object LlmEngine {
     ): String = mutex.withLock {
         withContext(Dispatchers.Default) {
             val engine = ensureLoaded(context)
+            val sessionOptions = LlmInferenceSession.LlmInferenceSessionOptions.builder()
+                .setTopK(TOP_K)
+                .setTemperature(TEMPERATURE)
+                .setRandomSeed((System.nanoTime() and 0x7fffffff).toInt())
+                .build()
+            val session = LlmInferenceSession.createFromOptions(engine, sessionOptions)
             val sb = StringBuilder()
-            val finished = CompletableDeferred<Unit>()
-            // API baru: listener streaming dipasang per-permintaan, bukan di options.
-            val future = engine.generateResponseAsync(prompt) { part, done ->
-                sb.append(part)
-                onPartial?.invoke(sb.toString())
-                if (done) finished.complete(Unit)
-            }
-            // Kalau generasi gagal, jangan tunggu sampai timeout.
-            future.addListener({
-                try {
-                    future.get()
-                    finished.complete(Unit)
-                } catch (e: Exception) {
-                    finished.completeExceptionally(e.cause ?: e)
-                }
-            }, { it.run() })
             try {
-                withTimeout(TIMEOUT_MS) { finished.await() }
-            } catch (e: Exception) {
-                runCatching { future.cancel(true) }
-                throw e
+                session.addQueryChunk(prompt)
+                val finished = CompletableDeferred<Unit>()
+                val future = session.generateResponseAsync { part, done ->
+                    sb.append(part)
+                    onPartial?.invoke(sb.toString())
+                    if (done) finished.complete(Unit)
+                }
+                // Kalau generasi gagal, jangan tunggu sampai timeout.
+                future.addListener({
+                    try {
+                        future.get()
+                        finished.complete(Unit)
+                    } catch (e: Exception) {
+                        finished.completeExceptionally(e.cause ?: e)
+                    }
+                }, { it.run() })
+                try {
+                    withTimeout(TIMEOUT_MS) { finished.await() }
+                } catch (e: Exception) {
+                    runCatching { future.cancel(true) }
+                    throw e
+                }
+            } finally {
+                runCatching { session.close() }
             }
             sb.toString()
         }

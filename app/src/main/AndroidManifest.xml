@@ -47,7 +47,7 @@
             android:foregroundServiceType="specialUse|mediaProjection">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FOREGROUND_SERVICE_SUBTYPE"
-                android:value="Chatbot AI lokal yang menjawab lewat notifikasi bergaya chat dan membaca soal dari layar (OCR)" />
+                android:value="Chatbot AI lokal yang menjawab lewat notifikasi bergaya chat, membaca soal dari layar (OCR), dan mengumpulkan screenshot menjadi ZIP" />
         </service>
 
         <!-- Menerima gambar dari menu Bagikan aplikasi lain -->
@@ -76,6 +76,18 @@
             android:exported="true"
             android:icon="@drawable/ic_notif"
             android:label="Tangkap Soal"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Tombol "Screenshot ZIP" di panel cepat (screenshot murni, tanpa OCR) -->
+        <service
+            android:name=".ShotTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notif"
+            android:label="Screenshot ZIP"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

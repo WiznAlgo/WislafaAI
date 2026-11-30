@@ -65,6 +65,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvShotStatus: TextView
     private lateinit var tvZipFolder: TextView
     private lateinit var btnZip: Button
+    private lateinit var cbOverlay: CheckBox
+    private var awaitingOverlayPermission = false
+    private val overlayListener = android.widget.CompoundButton.OnCheckedChangeListener { _, checked ->
+        onOverlayToggled(checked)
+    }
 
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -112,6 +117,14 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         refreshModelStatus()
         refreshShot()
+        if (::cbOverlay.isInitialized) {
+            if (awaitingOverlayPermission) {
+                awaitingOverlayPermission = false
+                if (canOverlay()) refreshServiceForOverlay()      // izin baru diberikan: tombol melayang muncul
+                else Settings(this).shotOverlay = false            // kembali tanpa memberi izin
+            }
+            syncOverlayCheckbox()
+        }
         refreshKnowledge()
         if (!busy) loadHistory()   // sinkron dengan percakapan lewat notifikasi
     }
@@ -427,6 +440,9 @@ class MainActivity : AppCompatActivity() {
         cbClear.isChecked = settings.zipClearAfter
         cbClear.setOnCheckedChangeListener { _, checked -> settings.zipClearAfter = checked }
 
+        cbOverlay = findViewById(R.id.cbOverlay)
+        syncOverlayCheckbox()
+
         val cbNotif = findViewById<CheckBox>(R.id.cbShotNotif)
         cbNotif.isChecked = settings.shotNotif
         cbNotif.setOnCheckedChangeListener { _, checked ->
@@ -440,6 +456,45 @@ class MainActivity : AppCompatActivity() {
             settings.zipTreeUri = null
             refreshShot()
             toast("Folder dikembalikan ke bawaan")
+        }
+    }
+
+    private fun canOverlay() = android.provider.Settings.canDrawOverlays(this)
+
+    /** Samakan centang dengan kenyataan (pengaturan + izin) tanpa memicu listener. */
+    private fun syncOverlayCheckbox() {
+        val on = Settings(this).shotOverlay && canOverlay()
+        cbOverlay.setOnCheckedChangeListener(null)
+        cbOverlay.isChecked = on
+        cbOverlay.setOnCheckedChangeListener(overlayListener)
+    }
+
+    private fun onOverlayToggled(checked: Boolean) {
+        val settings = Settings(this)
+        if (checked && !canOverlay()) {
+            // Kirim user ke layar izin; sepulang dari sana onResume menyelesaikannya
+            settings.shotOverlay = true
+            awaitingOverlayPermission = true
+            toast("Aktifkan izin \"Tampilkan di atas aplikasi lain\" untuk Wislafa AI, lalu kembali")
+            startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+            )
+            return
+        }
+        settings.shotOverlay = checked
+        refreshServiceForOverlay()
+    }
+
+    /** Jalankan / segarkan service supaya tombol melayang langsung muncul atau hilang. */
+    private fun refreshServiceForOverlay() {
+        if (Settings(this).shotOverlay || AIForegroundService.running) {
+            ContextCompat.startForegroundService(
+                this,
+                Intent(this, AIForegroundService::class.java).setAction(AIForegroundService.ACTION_SHOT_REFRESH)
+            )
         }
     }
 

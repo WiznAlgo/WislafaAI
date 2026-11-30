@@ -45,4 +45,17 @@ class Settings(context: Context) {
     var shotNotif: Boolean
         get() = p.getBoolean("shot_notif", true)
         set(v) = p.edit().putBoolean("shot_notif", v).apply()
+
+    /** Tombol melayang SS / ZIP di atas aplikasi lain (butuh izin "Tampilkan di atas aplikasi lain"). */
+    var shotOverlay: Boolean
+        get() = p.getBoolean("shot_overlay", false)
+        set(v) = p.edit().putBoolean("shot_overlay", v).apply()
+
+    var overlayX: Int
+        get() = p.getInt("overlay_x", 24)
+        set(v) = p.edit().putInt("overlay_x", v).apply()
+
+    var overlayY: Int
+        get() = p.getInt("overlay_y", 400)
+        set(v) = p.edit().putInt("overlay_y", v).apply()
 }

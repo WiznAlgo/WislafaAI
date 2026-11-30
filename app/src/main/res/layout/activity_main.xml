@@ -357,6 +357,12 @@
                     android:text="Kosongkan screenshot sementara setelah ZIP jadi" />
 
                 <CheckBox
+                    android:id="@+id/cbOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Tombol melayang SS / ZIP di atas aplikasi lain (disarankan)" />
+
+                <CheckBox
                     android:id="@+id/cbShotNotif"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -384,7 +390,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Cara pakai: 1) Aktifkan Izin Screenshot (pilih Seluruh layar). 2) Buka layar yang mau diambil, tarik panel cepat lalu ketuk tile Screenshot ZIP, atau tekan SS di notifikasi. Ulangi sebanyak yang kamu mau. 3) Tekan ZIP di notifikasi atau Jadikan 1 ZIP di sini. Tip: kalau folder yang dipilih ditolak sistem (mis. folder Download langsung), buat subfolder baru lalu pilih subfolder itu. Aplikasi yang memblokir tangkap layar (mis. banking) akan menghasilkan gambar hitam." />
+                    android:text="Cara pakai: 1) Aktifkan Izin Screenshot (pilih Seluruh layar). 2) Centang Tombol melayang dan izinkan Tampilkan di atas aplikasi lain. Tombol ≡ 📷 ZIP ↶ ✕ akan muncul di semua aplikasi: ketuk 📷 untuk ambil screenshot (ulangi sebanyak yang kamu mau), ketuk ZIP untuk menjadikan 1 ZIP, ↶ untuk membatalkan screenshot terakhir, ✕ untuk menyembunyikan, dan geser lewat ≡ untuk memindah posisi. Kalau HP-mu mengizinkan, tombol di notifikasi dan tile Screenshot ZIP juga bisa dipakai. Tip: kalau folder yang dipilih ditolak sistem (mis. folder Download langsung), buat subfolder baru lalu pilih subfolder itu. Aplikasi yang memblokir tangkap layar (mis. banking) akan menghasilkan gambar hitam." />
             </LinearLayout>
         </ScrollView>
     </FrameLayout>

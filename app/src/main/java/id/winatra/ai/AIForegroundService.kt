@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.service.quicksettings.TileService
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
@@ -33,6 +34,8 @@ import kotlinx.coroutines.withContext
  *       - TANGKAP : tangkap layar -> OCR -> simpan teksnya (bisa 2-3 kali untuk 1 soal)
  *       - JAWAB   : gabungkan semua tangkapan jadi 1 pertanyaan (deteksi soal + bacaan) lalu dijawab AI
  *  2. CHAT (gaya WhatsApp)          : kolom BALAS untuk bertanya; jawaban AI muncul sebagai pesan baru
+ *  3. SCREENSHOT ZIP (senyap)       : tombol SS / ZIP (n) / HAPUS TERAKHIR. Screenshot murni PNG/JPG
+ *       tanpa OCR dan tanpa AI; disimpan sementara sampai ZIP dibuat (lihat ShotStore).
  */
 class AIForegroundService : Service() {
 
@@ -42,7 +45,10 @@ class AIForegroundService : Service() {
     private var job: Job? = null
     private var capturing = false
     private var projectionPending = false
+    private var shooting = false
+    private var zipping = false
     private var status = "Siap."
+    private var shotStatus = "Buka layar yang mau di-screenshot, lalu tekan SS."
     private val chat = ArrayList<Line>()
     @Volatile private var lastPush = 0L
 
@@ -50,6 +56,7 @@ class AIForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        running = true
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHAT_CHANNEL, "Jawaban Wislafa AI", NotificationManager.IMPORTANCE_HIGH)
@@ -74,6 +81,10 @@ class AIForegroundService : Service() {
             ACTION_CAPTURE -> { goForeground(); capture() }
             ACTION_ANSWER_CAPTURES -> { goForeground(); answerCaptures() }
             ACTION_RESET -> { goForeground(); reset() }
+            ACTION_SHOT -> { goForeground(); shot(intent.getLongExtra(EXTRA_DELAY_MS, -1L)) }
+            ACTION_ZIP -> { goForeground(); zip() }
+            ACTION_SHOT_UNDO -> { goForeground(); shotUndo() }
+            ACTION_SHOT_REFRESH -> goForeground()
             ACTION_ASK -> {
                 goForeground()
                 val q = RemoteInput.getResultsFromIntent(intent)
@@ -89,6 +100,7 @@ class AIForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         scope.cancel()
         ScreenGrabber.stop()
         LlmEngine.releaseIfIdle()   // bebaskan RAM model
@@ -98,7 +110,10 @@ class AIForegroundService : Service() {
     private fun stopEverything() {
         job?.cancel()
         ScreenGrabber.stop()
-        getSystemService(NotificationManager::class.java).cancel(NOTIF_CHAT_ID)
+        getSystemService(NotificationManager::class.java).apply {
+            cancel(NOTIF_CHAT_ID)
+            cancel(NOTIF_SHOT_ID)
+        }
         stopForeground(STOP_FOREGROUND_REMOVE)
         refreshTile()
         stopSelf()
@@ -226,6 +241,78 @@ class AIForegroundService : Service() {
         ) { CaptureStore.clear(this) }
     }
 
+    // ================================================================ screenshot murni -> ZIP
+
+    /** Ambil screenshot (PNG/JPG apa adanya) dan simpan sementara. Tanpa OCR, tanpa AI. */
+    private fun shot(delayOverride: Long) {
+        if (!ScreenGrabber.active) {
+            setShotStatus("Izin screenshot belum aktif. Tekan AKTIFKAN dulu.")
+            return
+        }
+        if (shooting) return
+        if (ShotStore.count(this) >= ShotStore.MAX) {
+            setShotStatus("Penuh (${ShotStore.MAX}). Tekan ZIP untuk menggabungkan.")
+            return
+        }
+        shooting = true
+        val delayMs = if (delayOverride >= 0) delayOverride else Settings(this).shotDelayMs.toLong()
+        scope.launch {
+            try {
+                // Jangan ubah notifikasi sebelum menangkap: supaya tidak ikut masuk ke gambar
+                runCatching { sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) }
+                delay(delayMs)
+                val bmp = withContext(Dispatchers.Default) { ScreenGrabber.grab() }
+                if (bmp == null) {
+                    setShotStatus("Belum ada gambar layar. Coba tekan SS lagi.")
+                    return@launch
+                }
+                val n = try {
+                    withContext(Dispatchers.IO) { ShotStore.add(this@AIForegroundService, bmp) }
+                } finally {
+                    bmp.recycle()
+                }
+                setShotStatus("📷 Screenshot ke-$n tersimpan. Lanjut SS atau tekan ZIP.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                setShotStatus("Gagal menyimpan screenshot: ${e.message}")
+            } finally {
+                shooting = false
+            }
+        }
+    }
+
+    /** Gabungkan semua screenshot sementara jadi 1 ZIP di folder yang diatur di app. */
+    private fun zip() {
+        if (zipping) return
+        val n = ShotStore.count(this)
+        if (n == 0) {
+            setShotStatus("Belum ada screenshot. Tekan SS dulu.")
+            return
+        }
+        zipping = true
+        setShotStatus("Membuat ZIP dari $n gambar…")
+        scope.launch {
+            try {
+                val r = withContext(Dispatchers.IO) { ShotStore.zipAll(this@AIForegroundService) }
+                setShotStatus("✅ ZIP jadi: ${r.where}\n${r.count} gambar • ${ShotStore.mb(r.bytes)}")
+                Toast.makeText(this@AIForegroundService, "ZIP tersimpan: ${r.where}", Toast.LENGTH_LONG).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                setShotStatus("Gagal membuat ZIP: ${e.message}")
+            } finally {
+                zipping = false
+            }
+        }
+    }
+
+    /** Batalkan screenshot terakhir (kalau salah ambil). */
+    private fun shotUndo() {
+        val left = ShotStore.removeLast(this)
+        setShotStatus(if (left < 0) "Tidak ada screenshot untuk dihapus." else "Screenshot terakhir dihapus. Sisa $left.")
+    }
+
     // ================================================================ chat gaya WhatsApp
 
     private fun ask(raw: String) {
@@ -321,12 +408,16 @@ class AIForegroundService : Service() {
 
     private fun goForeground() {
         ServiceCompat.startForeground(this, NOTIF_ID, buildControl(), foregroundType())
+        updateShotNotif()
         refreshTile()
     }
 
     private fun refreshTile() {
         runCatching {
             TileService.requestListeningState(this, ComponentName(this, CaptureTileService::class.java))
+        }
+        runCatching {
+            TileService.requestListeningState(this, ComponentName(this, ShotTileService::class.java))
         }
     }
 
@@ -337,7 +428,19 @@ class AIForegroundService : Service() {
 
     private fun updateControl() {
         getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildControl())
+        updateShotNotif()
         refreshTile()
+    }
+
+    private fun setShotStatus(s: String) {
+        shotStatus = s
+        updateShotNotif()
+        refreshTile()
+    }
+
+    private fun updateShotNotif() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Settings(this).shotNotif) nm.notify(NOTIF_SHOT_ID, buildShot()) else nm.cancel(NOTIF_SHOT_ID)
     }
 
     private fun showChat(alert: Boolean) {
@@ -388,6 +491,41 @@ class AIForegroundService : Service() {
             .build()
     }
 
+    /** Notifikasi ketiga (maks. 3 tombol per notifikasi): SS / ZIP (n) / HAPUS TERAKHIR. */
+    private fun buildShot(): Notification {
+        val active = ScreenGrabber.active
+        val n = ShotStore.count(this)
+
+        val first = if (active) {
+            NotificationCompat.Action.Builder(0, "SS", servicePi(31, ACTION_SHOT)).build()
+        } else {
+            val pi = PendingIntent.getActivity(
+                this, 34,
+                Intent(this, ScreenCaptureActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(ScreenCaptureActivity.EXTRA_MODE, ScreenCaptureActivity.MODE_SHOT),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            NotificationCompat.Action.Builder(0, "AKTIFKAN", pi).build()
+        }
+
+        return NotificationCompat.Builder(this, CONTROL_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle("Screenshot ZIP • $n tersimpan")
+            .setContentText(shotStatus)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(shotStatus))
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setContentIntent(openAppPi())
+            .addAction(first)
+            .addAction(0, "ZIP ($n)", servicePi(32, ACTION_ZIP))
+            .addAction(0, "HAPUS TERAKHIR", servicePi(33, ACTION_SHOT_UNDO))
+            .build()
+    }
+
     private fun buildChat(alert: Boolean): Notification {
         val me = Person.Builder().setName("Kamu").build()
         val ai = Person.Builder().setName("Wislafa AI").build()
@@ -424,6 +562,7 @@ class AIForegroundService : Service() {
         const val CONTROL_CHANNEL = "wislafa_control"
         const val NOTIF_ID = 1001
         const val NOTIF_CHAT_ID = 1002
+        const val NOTIF_SHOT_ID = 1003
         const val CAPTURE_DELAY_MS = 1500L
 
         const val ACTION_ASK = "id.winatra.ai.ACTION_ASK"
@@ -432,8 +571,16 @@ class AIForegroundService : Service() {
         const val ACTION_ANSWER_CAPTURES = "id.winatra.ai.ACTION_ANSWER_CAPTURES"
         const val ACTION_RESET = "id.winatra.ai.ACTION_RESET"
         const val ACTION_PROJECTION = "id.winatra.ai.ACTION_PROJECTION"
+        const val ACTION_SHOT = "id.winatra.ai.ACTION_SHOT"
+        const val ACTION_ZIP = "id.winatra.ai.ACTION_ZIP"
+        const val ACTION_SHOT_UNDO = "id.winatra.ai.ACTION_SHOT_UNDO"
+        const val ACTION_SHOT_REFRESH = "id.winatra.ai.ACTION_SHOT_REFRESH"
+        const val EXTRA_DELAY_MS = "delay_ms"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_DATA = "projection_data"
         const val KEY_REPLY = "key_reply"
+
+        /** True selama service hidup (dipakai UI untuk memutuskan perlu menyegarkan notifikasi atau tidak). */
+        @Volatile var running = false
     }
 }

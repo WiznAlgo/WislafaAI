@@ -281,5 +281,111 @@
                     android:text="Pilih salah satu model Qwen di atas lalu ketuk Unduh Model (lisensi Apache-2.0, tanpa login). Model 1.5B butuh RAM HP ± 6 GB ke atas agar lancar; kalau HP sering macet pakai 0.5B. Model lain (mis. Gemma/Llama) butuh login: unduh manual dari Hugging Face lalu pakai Pasang dari File di HP. Biarkan app terbuka selama mengunduh. Setelah model terpasang, chat dan knowledge berjalan tanpa internet." />
             </LinearLayout>
         </ScrollView>
+
+        <!-- ================= TAB SCREENSHOT ================= -->
+        <ScrollView
+            android:id="@+id/pageShot"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvShotStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Screenshot murni (PNG / JPG), tanpa OCR dan tanpa AI. Disimpan sementara di app sampai kamu menekan Jadikan 1 ZIP." />
+
+                <Button
+                    android:id="@+id/btnShotEnable"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Aktifkan Izin Screenshot" />
+
+                <Button
+                    android:id="@+id/btnShotNow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Ambil Screenshot (jeda 3 detik)" />
+
+                <Button
+                    android:id="@+id/btnZip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Jadikan 1 ZIP" />
+
+                <Button
+                    android:id="@+id/btnShotClear"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Kosongkan Screenshot Sementara" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Pengaturan"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spShotFormat"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <Spinner
+                    android:id="@+id/spShotDelay"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <CheckBox
+                    android:id="@+id/cbClearAfter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Kosongkan screenshot sementara setelah ZIP jadi" />
+
+                <CheckBox
+                    android:id="@+id/cbShotNotif"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Tampilkan tombol SS / ZIP di notifikasi" />
+
+                <TextView
+                    android:id="@+id/tvZipFolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
+                <Button
+                    android:id="@+id/btnPickFolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Pilih Folder Simpan ZIP" />
+
+                <Button
+                    android:id="@+id/btnResetFolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Kembalikan ke Folder Bawaan" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Cara pakai: 1) Aktifkan Izin Screenshot (pilih Seluruh layar). 2) Buka layar yang mau diambil, tarik panel cepat lalu ketuk tile Screenshot ZIP, atau tekan SS di notifikasi. Ulangi sebanyak yang kamu mau. 3) Tekan ZIP di notifikasi atau Jadikan 1 ZIP di sini. Tip: kalau folder yang dipilih ditolak sistem (mis. folder Download langsung), buat subfolder baru lalu pilih subfolder itu. Aplikasi yang memblokir tangkap layar (mis. banking) akan menghasilkan gambar hitam." />
+            </LinearLayout>
+        </ScrollView>
     </FrameLayout>
 </LinearLayout>

@@ -47,6 +47,7 @@ class AIForegroundService : Service() {
     private var projectionPending = false
     private var shooting = false
     private var zipping = false
+    private var overlay: ShotOverlay? = null
     private var status = "Siap."
     private var shotStatus = "Buka layar yang mau di-screenshot, lalu tekan SS."
     private val chat = ArrayList<Line>()
@@ -101,6 +102,8 @@ class AIForegroundService : Service() {
 
     override fun onDestroy() {
         running = false
+        overlay?.remove()
+        overlay = null
         scope.cancel()
         ScreenGrabber.stop()
         LlmEngine.releaseIfIdle()   // bebaskan RAM model
@@ -108,6 +111,8 @@ class AIForegroundService : Service() {
     }
 
     private fun stopEverything() {
+        overlay?.remove()
+        overlay = null
         job?.cancel()
         ScreenGrabber.stop()
         getSystemService(NotificationManager::class.java).apply {
@@ -259,9 +264,11 @@ class AIForegroundService : Service() {
         scope.launch {
             try {
                 // Jangan ubah notifikasi sebelum menangkap: supaya tidak ikut masuk ke gambar
+                overlay?.hideForCapture()
                 runCatching { sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) }
                 delay(delayMs)
                 val bmp = withContext(Dispatchers.Default) { ScreenGrabber.grab() }
+                overlay?.restore()   // layar sudah terambil, tombol boleh muncul lagi
                 if (bmp == null) {
                     setShotStatus("Belum ada gambar layar. Coba tekan SS lagi.")
                     return@launch
@@ -277,6 +284,7 @@ class AIForegroundService : Service() {
             } catch (e: Exception) {
                 setShotStatus("Gagal menyimpan screenshot: ${e.message}")
             } finally {
+                overlay?.restore()
                 shooting = false
             }
         }
@@ -303,6 +311,7 @@ class AIForegroundService : Service() {
                 setShotStatus("Gagal membuat ZIP: ${e.message}")
             } finally {
                 zipping = false
+                updateShotNotif()
             }
         }
     }
@@ -409,6 +418,7 @@ class AIForegroundService : Service() {
     private fun goForeground() {
         ServiceCompat.startForeground(this, NOTIF_ID, buildControl(), foregroundType())
         updateShotNotif()
+        updateOverlay()
         refreshTile()
     }
 
@@ -438,7 +448,50 @@ class AIForegroundService : Service() {
         refreshTile()
     }
 
+    /** Tampilkan / sembunyikan tombol melayang sesuai pengaturan dan izin. */
+    private fun updateOverlay() {
+        val want = Settings(this).shotOverlay && android.provider.Settings.canDrawOverlays(this)
+        if (!want) {
+            overlay?.remove()
+            overlay = null
+            return
+        }
+        val o = overlay ?: ShotOverlay(
+            this,
+            onShot = { onOverlayShot() },
+            onZip = { zip() },
+            onUndo = { shotUndo() },
+            onClose = { closeOverlay() }
+        ).also { overlay = it }
+        try {
+            o.show(ShotStore.count(this), zipping)
+        } catch (e: Exception) {
+            overlay = null
+            shotStatus = "Tombol melayang gagal tampil: ${e.message}"
+        }
+    }
+
+    private fun onOverlayShot() {
+        if (!ScreenGrabber.active) {
+            // Belum ada izin tangkap layar: minta dulu (boleh dari overlay karena app punya izin tampil di atas)
+            startActivity(
+                Intent(this, ScreenCaptureActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(ScreenCaptureActivity.EXTRA_MODE, ScreenCaptureActivity.MODE_SHOT)
+            )
+            return
+        }
+        shot(350)   // jeda singkat: cukup supaya tombol melayang hilang dari layar sebelum diambil
+    }
+
+    private fun closeOverlay() {
+        Settings(this).shotOverlay = false
+        overlay?.remove()
+        overlay = null
+    }
+
     private fun updateShotNotif() {
+        overlay?.refresh(ShotStore.count(this), zipping)
         val nm = getSystemService(NotificationManager::class.java)
         if (Settings(this).shotNotif) nm.notify(NOTIF_SHOT_ID, buildShot()) else nm.cancel(NOTIF_SHOT_ID)
     }

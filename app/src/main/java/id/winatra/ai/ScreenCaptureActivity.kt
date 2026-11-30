@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 /**
  * Activity transparan: hanya untuk meminta izin tangkap layar ke sistem (dialog "Mulai sekarang"),
  * lalu menyerahkan izinnya ke service dan menutup diri.
+ * Kalau izin sudah ada, langsung menyuruh service mengambil layar (OCR, atau screenshot murni bila mode = shot).
  */
 class ScreenCaptureActivity : Activity() {
 
@@ -20,9 +21,11 @@ class ScreenCaptureActivity : Activity() {
         if (savedInstanceState != null) return
         if (ScreenGrabber.active) {
             // Izin sudah ada: langsung minta service menangkap layar, lalu menghilang
+            val shot = intent?.getStringExtra(EXTRA_MODE) == MODE_SHOT
             ContextCompat.startForegroundService(
                 this,
-                Intent(this, AIForegroundService::class.java).setAction(AIForegroundService.ACTION_CAPTURE)
+                Intent(this, AIForegroundService::class.java)
+                    .setAction(if (shot) AIForegroundService.ACTION_SHOT else AIForegroundService.ACTION_CAPTURE)
             )
             finish()
             return
@@ -57,5 +60,8 @@ class ScreenCaptureActivity : Activity() {
 
     companion object {
         private const val REQ = 4711
+        /** Extra: "shot" = screenshot murni (tanpa OCR). Kosong = tangkap untuk OCR (perilaku lama). */
+        const val EXTRA_MODE = "mode"
+        const val MODE_SHOT = "shot"
     }
 }

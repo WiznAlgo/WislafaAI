@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.AdapterView
 import android.widget.ListView
@@ -29,8 +30,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
@@ -58,6 +61,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvProgress: TextView
     private var modelJob: Job? = null
 
+    // screenshot -> zip
+    private lateinit var tvShotStatus: TextView
+    private lateinit var tvZipFolder: TextView
+    private lateinit var btnZip: Button
+
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) toast("Izin notifikasi ditolak — notifikasi tidak akan muncul")
@@ -72,6 +80,9 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isNotEmpty()) runImport(uris)
         }
+
+    private val pickFolder =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> onFolderPicked(uri) }
 
     private val pickModel =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -94,11 +105,13 @@ class MainActivity : AppCompatActivity() {
         setupChat()
         setupKnowledge()
         setupModel()
+        setupShot()
     }
 
     override fun onResume() {
         super.onResume()
         refreshModelStatus()
+        refreshShot()
         refreshKnowledge()
         if (!busy) loadHistory()   // sinkron dengan percakapan lewat notifikasi
     }
@@ -107,10 +120,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTabs() {
         pages = listOf(
-            findViewById(R.id.pageChat), findViewById(R.id.pageKnowledge), findViewById(R.id.pageModel)
+            findViewById(R.id.pageChat), findViewById(R.id.pageKnowledge), findViewById(R.id.pageModel),
+            findViewById(R.id.pageShot)
         )
         val tabs = findViewById<TabLayout>(R.id.tabs)
-        listOf("Chat", "Knowledge", "Model").forEach { tabs.addTab(tabs.newTab().setText(it)) }
+        listOf("Chat", "Knowledge", "Model", "Screenshot").forEach { tabs.addTab(tabs.newTab().setText(it)) }
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) = showPage(tab.position)
             override fun onTabUnselected(tab: TabLayout.Tab) {}
@@ -324,6 +338,174 @@ class MainActivity : AppCompatActivity() {
                 btn.isEnabled = true
             }
         }
+    }
+
+    // ================= Screenshot -> ZIP =================
+
+    private fun setupShot() {
+        tvShotStatus = findViewById(R.id.tvShotStatus)
+        tvZipFolder = findViewById(R.id.tvZipFolder)
+        btnZip = findViewById(R.id.btnZip)
+        val settings = Settings(this)
+
+        findViewById<Button>(R.id.btnShotEnable).setOnClickListener {
+            if (ScreenGrabber.active) {
+                toast("Izin screenshot sudah aktif")
+                return@setOnClickListener
+            }
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            ContextCompat.startForegroundService(this, Intent(this, AIForegroundService::class.java))
+            startActivity(
+                Intent(this, ScreenCaptureActivity::class.java)
+                    .putExtra(ScreenCaptureActivity.EXTRA_MODE, ScreenCaptureActivity.MODE_SHOT)
+            )
+        }
+
+        findViewById<Button>(R.id.btnShotNow).setOnClickListener {
+            if (!ScreenGrabber.active) {
+                toast("Aktifkan izin screenshot dulu")
+                return@setOnClickListener
+            }
+            ContextCompat.startForegroundService(
+                this,
+                Intent(this, AIForegroundService::class.java)
+                    .setAction(AIForegroundService.ACTION_SHOT)
+                    .putExtra(AIForegroundService.EXTRA_DELAY_MS, 3000L)
+            )
+            toast("Pindah ke layar yang mau diambil… (3 detik)")
+            moveTaskToBack(true)
+        }
+
+        btnZip.setOnClickListener { zipNow() }
+
+        findViewById<Button>(R.id.btnShotClear).setOnClickListener {
+            val n = ShotStore.count(this)
+            if (n == 0) { toast("Tidak ada screenshot sementara"); return@setOnClickListener }
+            AlertDialog.Builder(this)
+                .setTitle("Kosongkan $n screenshot?")
+                .setMessage("Screenshot sementara akan dihapus tanpa dibuat ZIP.")
+                .setPositiveButton("Hapus") { _, _ -> ShotStore.clear(this); refreshShot(); notifyServiceRefresh() }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+
+        // Format gambar
+        val spFormat = findViewById<Spinner>(R.id.spShotFormat)
+        spFormat.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item,
+            listOf("Format: PNG (tajam, file lebih besar)", "Format: JPG (file lebih kecil)")
+        )
+        spFormat.setSelection(if (settings.shotFormat == "jpg") 1 else 0)
+        spFormat.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                settings.shotFormat = if (position == 1) "jpg" else "png"
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        // Jeda sebelum layar diambil
+        val delays = listOf(500, 800, 1000, 1500, 2000)
+        val spDelay = findViewById<Spinner>(R.id.spShotDelay)
+        spDelay.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item,
+            listOf("Jeda: 0,5 detik", "Jeda: 0,8 detik (disarankan)", "Jeda: 1 detik", "Jeda: 1,5 detik", "Jeda: 2 detik")
+        )
+        spDelay.setSelection(delays.indexOf(settings.shotDelayMs).let { if (it >= 0) it else 1 })
+        spDelay.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                settings.shotDelayMs = delays[position]
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        val cbClear = findViewById<CheckBox>(R.id.cbClearAfter)
+        cbClear.isChecked = settings.zipClearAfter
+        cbClear.setOnCheckedChangeListener { _, checked -> settings.zipClearAfter = checked }
+
+        val cbNotif = findViewById<CheckBox>(R.id.cbShotNotif)
+        cbNotif.isChecked = settings.shotNotif
+        cbNotif.setOnCheckedChangeListener { _, checked ->
+            settings.shotNotif = checked
+            notifyServiceRefresh()
+        }
+
+        findViewById<Button>(R.id.btnPickFolder).setOnClickListener { pickFolder.launch(null) }
+        findViewById<Button>(R.id.btnResetFolder).setOnClickListener {
+            releaseFolderPermission(settings.zipTreeUri)
+            settings.zipTreeUri = null
+            refreshShot()
+            toast("Folder dikembalikan ke bawaan")
+        }
+    }
+
+    private fun onFolderPicked(uri: Uri?) {
+        if (uri == null) return
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        try {
+            contentResolver.takePersistableUriPermission(uri, flags)
+        } catch (e: Exception) {
+            toast("Folder ini tidak bisa dipakai: ${e.message}")
+            return
+        }
+        val settings = Settings(this)
+        val old = settings.zipTreeUri
+        if (old != null && old != uri.toString()) releaseFolderPermission(old)
+        settings.zipTreeUri = uri.toString()
+        refreshShot()
+        toast("Folder ZIP diatur")
+    }
+
+    private fun releaseFolderPermission(uriString: String?) {
+        if (uriString == null) return
+        runCatching {
+            contentResolver.releasePersistableUriPermission(
+                Uri.parse(uriString),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        }
+    }
+
+    private fun zipNow() {
+        if (ShotStore.count(this) == 0) { toast("Belum ada screenshot"); return }
+        btnZip.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val r = withContext(Dispatchers.IO) { ShotStore.zipAll(applicationContext) }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("✅ ZIP jadi")
+                    .setMessage("${r.where}\n\n${r.count} gambar • ${ShotStore.mb(r.bytes)}")
+                    .setPositiveButton("OK", null)
+                    .show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast("Gagal membuat ZIP: ${e.message}")
+            } finally {
+                btnZip.isEnabled = true
+                refreshShot()
+                notifyServiceRefresh()
+            }
+        }
+    }
+
+    /** Segarkan notifikasi service (jumlah screenshot) kalau service sedang berjalan. */
+    private fun notifyServiceRefresh() {
+        if (AIForegroundService.running) {
+            startService(Intent(this, AIForegroundService::class.java).setAction(AIForegroundService.ACTION_SHOT_REFRESH))
+        }
+    }
+
+    private fun refreshShot() {
+        val n = ShotStore.count(this)
+        val perm = if (ScreenGrabber.active) "Izin screenshot: aktif ✅" else "Izin screenshot: belum aktif — ketuk Aktifkan"
+        tvShotStatus.text = "📷 Screenshot sementara: $n (${ShotStore.mb(ShotStore.totalBytes(this))})\n$perm"
+        tvZipFolder.text = "ZIP disimpan ke:\n${ShotStore.destinationLabel(this)}"
+        btnZip.text = "Jadikan 1 ZIP ($n)"
     }
 
     // ================= Izin latar belakang =================

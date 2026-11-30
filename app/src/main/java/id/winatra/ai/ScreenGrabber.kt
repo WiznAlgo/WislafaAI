@@ -17,11 +17,12 @@ import android.view.Display
 
 /**
  * Menangkap layar langsung ke memori (MediaProjection + ImageReader).
- * Tidak ada file / galeri yang dibuat. Satu kali izin berlaku untuk banyak tangkapan.
+ * Grabber sendiri tidak menulis file / galeri (fitur Screenshot ZIP yang menyimpannya lewat ShotStore).
+ * Satu kali izin berlaku untuk banyak tangkapan.
  * Frame terbaru disimpan, jadi layar yang diam pun tetap bisa ditangkap.
  */
 object ScreenGrabber {
-    private const val MAX_SIDE = 2400
+    private const val MAX_SIDE = 3200   // cukup untuk layar 1440x3200 tanpa diperkecil
 
     private val lock = Any()
     private var projection: MediaProjection? = null

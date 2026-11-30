@@ -69,9 +69,13 @@ object Responder {
             "llama" in n -> Style.LLAMA3
             else -> Style.CHATML          // Qwen dan sejenisnya
         }
-        val instruction = if (Settings(context).subject == "biologi") INSTRUCTION_BIOLOGI else INSTRUCTION
+        var instruction = if (Settings(context).subject == "biologi") INSTRUCTION_BIOLOGI else INSTRUCTION
+        // Qwen3 punya mode "berpikir" panjang: matikan supaya cepat dan hemat token (sisa tag ditangani clean)
+        if ("qwen3" in n) instruction += " /no_think"
         val prompt = buildPrompt(style, question, hits, if (compact) emptyList() else db.recentMemory(8), compact, instruction)
-        val reply = LlmEngine.generate(context, prompt) { partial -> onPartial?.invoke(clean(partial)) }
+        val reply = LlmEngine.generate(context, prompt) { partial ->
+            onPartial?.invoke(OutputCleaner.cleanStreaming(partial).ifBlank { "⏳ Berpikir…" })
+        }
             .let(::clean)
             .ifBlank { "(model tidak menghasilkan jawaban)" }
 
@@ -80,8 +84,7 @@ object Responder {
         reply
     }
 
-    private fun clean(s: String) =
-        s.replace("<end_of_turn>", "").replace("<|eot_id|>", "").replace("<|im_end|>", "").replace("<|endoftext|>", "").trim()
+    private fun clean(s: String) = OutputCleaner.clean(s)
 
     /** Ambil maksimal 2 pasang tanya-jawab terakhir (batas konteks model kecil). */
     private fun historyPairs(memory: List<MemoryItem>): List<Pair<String, String>> {
